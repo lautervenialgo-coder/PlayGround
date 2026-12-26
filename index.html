@@ -54,12 +54,59 @@
     const stone=new THREE.MeshStandardMaterial({color:0x38343b,roughness:.8});for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=28;const col=new THREE.Mesh(new THREE.CylinderGeometry(.75,1.05,7+i%3,8),stone);col.position.set(Math.cos(a)*r,3.5,Math.sin(a)*r);col.castShadow=true;col.receiveShadow=true;scene.add(col)}
     const brazier=new THREE.PointLight(0xff3a58,18,18);brazier.position.set(0,3,0);scene.add(brazier);for(let i=0;i<8;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.12,.5,5),new THREE.MeshBasicMaterial({color:i%2?0xff6b43:0xffd09a}));f.position.set((Math.random()-.5)*1.5,2+Math.random(),(Math.random()-.5)*1.5);f.userData.flame=true;scene.add(f)}
 
-    // Vampire player
-    const vampire=new THREE.Group();const cloakMat=new THREE.MeshStandardMaterial({color:0x160f1a,roughness:.65,side:THREE.DoubleSide});const body=new THREE.Mesh(new THREE.ConeGeometry(1.05,3.2,8),cloakMat);body.position.y=1.8;body.castShadow=true;vampire.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshStandardMaterial({color:0xbca69e,roughness:.7}));head.position.y=3.55;head.castShadow=true;vampire.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.58,12,6,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x08070a}));hair.position.y=3.72;vampire.add(hair);const cape=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.5,6,1,true),cloakMat);cape.position.set(0,1.8,.65);cape.rotation.x=.12;vampire.add(cape);scene.add(vampire);
+    // Detailed vampire character
+    const vampire=new THREE.Group();
+    const cloakMat=new THREE.MeshStandardMaterial({color:0x120815,roughness:.55,metalness:.12,side:THREE.DoubleSide});
+    const clothMat=new THREE.MeshStandardMaterial({color:0x26101d,roughness:.72,side:THREE.DoubleSide});
+    const skinMat=new THREE.MeshStandardMaterial({color:0xbba49f,roughness:.45});
+    const goldMat=new THREE.MeshStandardMaterial({color:0x9b7a3e,roughness:.35,metalness:.75});
+    const bootsMat=new THREE.MeshStandardMaterial({color:0x09080b,roughness:.5});
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.72,1.7,5,10),clothMat);torso.position.y=2.05;torso.castShadow=true;vampire.add(torso);
+    const shoulderL=new THREE.Mesh(new THREE.SphereGeometry(.38,10,7),cloakMat);shoulderL.position.set(-.78,2.8,.05);shoulderL.scale.set(1.15,.7,.7);vampire.add(shoulderL);
+    const shoulderR=shoulderL.clone();shoulderR.position.x=.78;vampire.add(shoulderR);
+    for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,1.15,4,7),skinMat);arm.position.set(side*.82,1.9,.05);arm.rotation.z=side*.12;arm.castShadow=true;vampire.add(arm);const boot=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.72,4,7),bootsMat);boot.position.set(side*.38,.62,0);vampire.add(boot)}
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.48,14,10),skinMat);head.position.y=3.58;head.castShadow=true;vampire.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.52,14,8,0,Math.PI*2,0,Math.PI*.58),new THREE.MeshStandardMaterial({color:0x08070a,roughness:.38}));hair.position.set(0,3.72,-.05);hair.scale.z=.94;vampire.add(hair);
+    for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.32,5),skinMat);ear.position.set(side*.49,3.58,0);ear.rotation.z=side*1.0;vampire.add(ear);const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,6,4),new THREE.MeshBasicMaterial({color:0xff315a}));eye.position.set(side*.16,3.62,.43);vampire.add(eye)}
+    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,.72,8,1,true),cloakMat);collar.position.y=3.05;collar.rotation.x=.08;vampire.add(collar);
+    const cape=new THREE.Mesh(new THREE.ConeGeometry(1.35,3.7,10,3,true),cloakMat);cape.position.set(0,1.55,.38);cape.rotation.x=.16;cape.castShadow=true;vampire.add(cape);
+    const brooch=new THREE.Mesh(new THREE.OctahedronGeometry(.14),goldMat);brooch.position.set(0,2.9,.68);vampire.add(brooch);
+    scene.add(vampire);
 
     const enemies=[];const types=[{name:'SOMBRA',color:0x25213a,scale:1},{name:'BESTIA',color:0x4b3030,scale:1.35},{name:'WRAITH',color:0x263f42,scale:.9}];
-    function spawnEnemy(){const type=types[Math.floor(Math.random()*types.length)];const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.8,emissive:type.color,emissiveIntensity:.08});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.55*type.scale,1.1*type.scale,4,8),mat);torso.position.y=1.25*type.scale;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.38*type.scale,8,6),mat);head.position.y=2.35*type.scale;g.add(head);if(type.name==='SOMBRA'){for(let i=-1;i<=1;i+=2){const horn=new THREE.Mesh(new THREE.ConeGeometry(.09,.7,5),mat);horn.position.set(i*.32,2.85*type.scale,0);horn.rotation.z=i*.45;g.add(horn)}}if(type.name==='BESTIA'){for(let i=-1;i<=1;i+=2){const claw=new THREE.Mesh(new THREE.ConeGeometry(.12,.8,5),mat);claw.position.set(i*.65,1.3*type.scale,.2);claw.rotation.z=i*.8;g.add(claw)}}g.position.set((Math.random()-.5)*80,0,(Math.random()-.5)*80);if(g.position.length()<15)g.position.x+=30;g.userData={hp:35+type.scale*10,max:35+type.scale*10,speed:.018+Math.random()*.012,damage:.12,attack:0,name:type.name,scale:type.scale,hit:0};scene.add(g);enemies.push(g)}
+    function spawnEnemy(){
+      const type=types[Math.floor(Math.random()*types.length)],g=new THREE.Group();
+      const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.55,metalness:type.name==='WRAITH'?.35:0,emissive:type.color,emissiveIntensity:.12});
+      if(type.name==='SOMBRA'){
+        const body=new THREE.Mesh(new THREE.CapsuleGeometry(.52,.95,5,9),mat);body.position.y=1.25;body.castShadow=true;g.add(body);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(.39,10,7),mat);head.position.y=2.38;g.add(head);
+        for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.11,.82,6),mat);horn.position.set(side*.33,2.82,0);horn.rotation.z=side*.62;g.add(horn);const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),new THREE.MeshBasicMaterial({color:0xff3e61}));eye.position.set(side*.14,2.43,.34);g.add(eye)}
+        for(let i=0;i<3;i++){const claw=new THREE.Mesh(new THREE.ConeGeometry(.07,.5,5),mat);claw.position.set((i-1)*.22,.38,.42);claw.rotation.x=Math.PI*.3;g.add(claw)}
+      }else if(type.name==='BESTIA'){
+        const body=new THREE.Mesh(new THREE.SphereGeometry(.78*type.scale,12,8),mat);body.scale.y=1.25;body.position.y=1.15*type.scale;body.castShadow=true;g.add(body);
+        const head=new THREE.Mesh(new THREE.BoxGeometry(.82*type.scale,.65*type.scale,.78*type.scale),mat);head.position.set(0,1.85*type.scale,.22);head.rotation.x=.12;g.add(head);
+        for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.22*type.scale,.85*type.scale,4,7),mat);arm.position.set(side*.78*type.scale,1.05*type.scale,.08);arm.rotation.z=side*.62;g.add(arm);const claw=new THREE.Mesh(new THREE.ConeGeometry(.13,.85,5),mat);claw.position.set(side*.93*type.scale,.55*type.scale,.38);claw.rotation.z=side*.9;g.add(claw);const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,6,5),new THREE.MeshBasicMaterial({color:0xff9a45}));eye.position.set(side*.23*type.scale,1.9*type.scale,.59);g.add(eye)}
+      }else{
+        const body=new THREE.Mesh(new THREE.ConeGeometry(.62,1.95,8,3,true),mat);body.position.y=1.35;body.scale.y=1.15;body.castShadow=true;g.add(body);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(.36,10,7),mat);head.position.y=2.28;g.add(head);
+        const halo=new THREE.Mesh(new THREE.TorusGeometry(.58,.025,5,28),new THREE.MeshBasicMaterial({color:0x72efff,transparent:true,opacity:.7}));halo.position.y=2.75;halo.rotation.x=Math.PI/2;g.add(halo);
+        for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,6,5),new THREE.MeshBasicMaterial({color:0x79dfff}));eye.position.set(side*.14,2.32,.31);g.add(eye);const tendril=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.8,3,5),mat);tendril.position.set(side*.62,1.15,0);tendril.rotation.z=side*.34;g.add(tendril)}
+      }
+      g.position.set((Math.random()-.5)*80,0,(Math.random()-.5)*80);if(g.position.length()<15)g.position.x+=30;
+      g.userData={hp:35+type.scale*10,max:35+type.scale*10,speed:.018+Math.random()*.012,damage:.12,attack:0,name:type.name,scale:type.scale,hit:0};scene.add(g);enemies.push(g)
+    }
     for(let i=0;i<14;i++)spawnEnemy();
+
+    // Ambient motes and attack effects
+    const moteCount=180;
+    const motePositions=new Float32Array(moteCount*3);
+    for(let i=0;i<moteCount;i++){motePositions[i*3]=(Math.random()-.5)*120;motePositions[i*3+1]=Math.random()*14;motePositions[i*3+2]=(Math.random()-.5)*120}
+    const moteGeometry=new THREE.BufferGeometry();moteGeometry.setAttribute('position',new THREE.BufferAttribute(motePositions,3));
+    const motes=new THREE.Points(moteGeometry,new THREE.PointsMaterial({color:0xb6b7d8,size:.055,transparent:true,opacity:.45,depthWrite:false}));scene.add(motes);
+
+    function burst(position,color=0xff315a,count=18){
+      for(let i=0;i<count;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.045,5,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));p.position.copy(position).add(new THREE.Vector3((Math.random()-.5)*.8,Math.random()*2,(Math.random()-.5)*.8));p.userData={vx:(Math.random()-.5)*.09,vy:.05+Math.random()*.12,vz:(Math.random()-.5)*.09,life:.5+Math.random()*.45};scene.add(p)}
+    }
 
     let started=false,keys={},yaw=0,pitch=.15,health=100,blood=0,xp=0,level=1,kills=0,gameOver=false,attackCd=0,dashCd=0,velX=0,velZ=0;
     document.getElementById('enter').onclick=()=>{document.getElementById('start').style.display='none';started=true;document.body.requestPointerLock?.()};
@@ -69,13 +116,22 @@
 
     function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),1800)}
     function setHUD(){document.getElementById('hpBar').style.width=Math.max(0,health)+'%';document.getElementById('xpBar').style.width=(xp%100)+'%';document.getElementById('lvl').textContent=level;document.getElementById('blood').textContent=Math.floor(blood)}
-    function attack(){attackCd=.42;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));let hit=false;for(const e of [...enemies]){const d=e.position.clone().sub(vampire.position);if(d.length()<3.2&&d.normalize().dot(dir)>.15){e.userData.hp-=24;e.userData.hit=.2;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(enemies.indexOf(e),1);blood+=12;xp+=28;kills++;bloodUpdate();if(kills>=5)missionComplete();if(xp>=level*100){level++;xp=0;health=100;toast('ASCENSIÓN · NIVEL '+level)}}}}setHUD();if(!hit){const slash=new THREE.Mesh(new THREE.RingGeometry(.5,1.4,.16,.1,Math.PI*.8),new THREE.MeshBasicMaterial({color:0xb83351,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));slash.position.copy(vampire.position).add(new THREE.Vector3(0,1.8,0));slash.lookAt(camera.position);scene.add(slash);setTimeout(()=>scene.remove(slash),100)}}
+    function attack(){attackCd=.42;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));let hit=false;addPulse(vampire.position,0xff315a,1.8);for(const e of [...enemies]){const d=e.position.clone().sub(vampire.position);if(d.length()<3.2&&d.normalize().dot(dir)>.15){e.userData.hp-=24;e.userData.hit=.2;hit=true;burst(e.position,0xb7193d,10);if(e.userData.hp<=0){burst(e.position,0xff315a,24);scene.remove(e);enemies.splice(enemies.indexOf(e),1);blood+=12;xp+=28;kills++;bloodUpdate();if(kills>=5)missionComplete();if(xp>=level*100){level++;xp=0;health=100;toast('ASCENSIÓN · NIVEL '+level)}}}}setHUD();const slash=new THREE.Mesh(new THREE.RingGeometry(.65,1.55,.16,.1,Math.PI*.95),new THREE.MeshBasicMaterial({color:hit?0xff315a:0xb83351,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false}));slash.position.copy(vampire.position).add(new THREE.Vector3(0,1.8,0));slash.rotation.y=yaw-Math.PI*.5;slash.userData={life:.15};scene.add(slash);effectParticles.push(slash);}
     function bloodUpdate(){if(kills<5){document.getElementById('kills').textContent=kills+'/5'}setHUD()}
     function missionComplete(){toast('MISIÓN COMPLETADA · +50 sangre');blood+=50;setHUD();document.getElementById('missionName').textContent='Sangre en la niebla';document.getElementById('missionText').innerHTML='Nueva cacería · <b>'+kills+' eliminadas</b>';}
     function dash(){if(dashCd>0)return;dashCd=1.5;velX*=2.5;velZ*=2.5}
-    function usePower(type){if(type==='nova'&&blood>=25){blood-=25;for(const e of [...enemies])if(e.position.distanceTo(vampire.position)<8){e.userData.hp-=60;if(e.userData.hp<=0){scene.remove(e);enemies.splice(enemies.indexOf(e),1);kills++;blood+=12;bloodUpdate()}}toast('NOVA DE SANGRE');}else if(type==='mist'&&blood>=20){blood-=20;keys._mist=5;toast('FORMA VAPOR');}else toast('SANGRE INSUFICIENTE');setHUD()}
+    function usePower(type){if(type==='nova'&&blood>=25){blood-=25;addPulse(vampire.position,0xff1f57,8);burst(vampire.position,0xff315a,55);for(const e of [...enemies])if(e.position.distanceTo(vampire.position)<8){e.userData.hp-=60;e.userData.hit=.35;burst(e.position,0xff315a,14);if(e.userData.hp<=0){burst(e.position,0xd71f4c,28);scene.remove(e);enemies.splice(enemies.indexOf(e),1);kills++;blood+=12;xp+=28;bloodUpdate();if(kills>=5)missionComplete()}}toast('NOVA DE SANGRE');}else if(type==='mist'&&blood>=20){blood-=20;keys._mist=5;addPulse(vampire.position,0x72dfff,3);toast('FORMA VAPOR');}else toast('SANGRE INSUFICIENTE');setHUD()}
 
     // Mobile controls: fixed directional joystick and responsive action buttons
+    // Particle, glow and trail pools
+    const effectParticles=[];
+    function addPulse(position,color=0xff315a,radius=2.2){
+      const pulse=new THREE.Mesh(new THREE.TorusGeometry(.45,.035,6,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));pulse.position.copy(position);pulse.position.y+=1.25;pulse.rotation.x=Math.PI/2;pulse.userData={life:.7,radius,maxRadius:radius};scene.add(pulse);effectParticles.push(pulse)
+    }
+    function addMistTrail(position){
+      const mist=new THREE.Mesh(new THREE.SphereGeometry(.28+Math.random()*.16,6,4),new THREE.MeshBasicMaterial({color:0x6ad6ff,transparent:true,opacity:.28,depthWrite:false}));mist.position.copy(position).add(new THREE.Vector3((Math.random()-.5)*.5,.25+Math.random(),(Math.random()-.5)*.5));mist.userData={life:.8,vy:.08,fx:true};scene.add(mist);effectParticles.push(mist)
+    }
+
     let stickId=null,stickVX=0,stickVZ=0;
     const stick=document.getElementById('stick');
     const stickDot=document.getElementById('stickDot');
@@ -108,6 +164,11 @@
     let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.033,(now-last)/1000);last=now;if(started&&!gameOver){attackCd-=dt;dashCd-=dt;if(keys._mist&&typeof keys._mist==='number'){keys._mist-=dt;if(keys._mist<=0)delete keys._mist}const speed=(keys._mist?8:6)*(keys.shift||keys['shift']?1.55:1)*dt;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(stickId!==null){f=-stickVZ;r=stickVX}const sin=Math.sin(yaw),cos=Math.cos(yaw);const mx=(r*cos+f*sin)*speed,mz=(r*-sin+f*cos)*speed;vampire.position.x+=mx;vampire.position.z+=mz;vampire.position.x=Math.max(-105,Math.min(105,vampire.position.x));vampire.position.z=Math.max(-105,Math.min(105,vampire.position.z));if(mx||mz)vampire.rotation.y=Math.atan2(mx,mz);const camTarget=vampire.position.clone().add(new THREE.Vector3(0,4,0));camera.position.lerp(camTarget.clone().add(new THREE.Vector3(Math.sin(yaw)*16,7+pitch*8,Math.cos(yaw)*16)),.09);camera.lookAt(camTarget);
       for(const e of enemies){const dist=e.position.distanceTo(vampire.position);const dir=vampire.position.clone().sub(e.position).normalize();if(dist<18){e.position.addScaledVector(dir,e.userData.speed*(dist>2?.9:.25));e.lookAt(vampire.position)}if(dist<2){e.userData.attack-=dt;if(e.userData.attack<=0){e.userData.attack=1.1;health-=e.userData.damage*100;document.getElementById('damage').style.borderWidth='18px';setTimeout(()=>document.getElementById('damage').style.borderWidth='0',100);setHUD();if(health<=0){gameOver=true;toast('HAS CAÍDO · RECARGA PARA RENACER');setTimeout(()=>location.reload(),2200)}}}if(e.userData.hit>0)e.userData.hit-=dt}
       if(enemies.length<12&&Math.random()<.003)spawnEnemy();for(const f of scene.children.filter(o=>o.userData.flame))f.position.y=2+Math.sin(now*.006+f.position.x)*.08;
+      motes.rotation.y+=dt*.035;motes.position.y=Math.sin(now*.00035)*.25;
+      if(keys._mist)for(let i=0;i<2;i++)addMistTrail(vampire.position);
+      for(const e of enemies){if(e.userData.name==='WRAITH'&&Math.random()<.018){const aura=new THREE.Mesh(new THREE.SphereGeometry(.12,5,4),new THREE.MeshBasicMaterial({color:0x72efff,transparent:true,opacity:.5,depthWrite:false}));aura.position.copy(e.position).add(new THREE.Vector3((Math.random()-.5)*1.2,Math.random()*2,(Math.random()-.5)*1.2));aura.userData={life:.7,vy:.025};scene.add(aura);effectParticles.push(aura)}}
+      for(let i=effectParticles.length-1;i>=0;i--){const p=effectParticles[i];p.userData.life-=dt;if(p.userData.life<=0){scene.remove(p);effectParticles.splice(i,1);continue}if(p.material) p.material.opacity=Math.max(0,p.userData.life/(p.userData.maxRadius?7:1));if(p.userData.radius){const progress=1-p.userData.life/.7;p.scale.setScalar(1+progress*p.userData.maxRadius);p.material.opacity=.9*(1-progress)}else if(p.userData.fx||p.userData.vy){p.position.y+=p.userData.vy*dt*10;p.material.opacity=Math.max(0,p.userData.life/.8)}else if(p.userData.vy===undefined&&p.rotation){p.rotation.z+=dt*4}}
+      for(let i=scene.children.length-1;i>=0;i--){const p=scene.children[i];if(p.userData.vx!==undefined){p.position.x+=p.userData.vx;p.position.y+=p.userData.vy;p.position.z+=p.userData.vz;p.userData.vy-=.006;p.userData.life-=dt;p.material.opacity=Math.max(0,p.userData.life);p.scale.multiplyScalar(.985);if(p.userData.life<=0)scene.remove(p)}}
     }else if(!started){vampire.position.y=Math.sin(now*.001)*.05;camera.position.x=Math.sin(now*.00012)*2}
     renderer.render(scene,camera)}requestAnimationFrame(animate);
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
