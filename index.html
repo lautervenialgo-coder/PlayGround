@@ -21,7 +21,7 @@
     #toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-20px);font-size:19px;color:#f7d08d;opacity:0;transition:.35s}#toast.show{opacity:1;transform:translate(-50%,0)}
     #start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(circle at 65% 45%,rgba(75,24,38,.35),transparent 28%),linear-gradient(135deg,#09090e,#120711 70%,#050507);text-align:center}.startInner{width:min(700px,88vw)}.crest{font-size:54px;color:#9d2137;text-shadow:0 0 25px #8d1831}.title{font-size:clamp(38px,7vw,78px);letter-spacing:10px;margin:10px 0 0;color:#dcd2bb}.subtitle{letter-spacing:8px;color:#b59468;font-size:12px;margin:10px 0 42px}button.enter{pointer-events:auto;background:transparent;border:1px solid #8d4a58;color:#eadcc3;padding:14px 34px;letter-spacing:4px;font-family:Georgia,serif;cursor:pointer}button.enter:hover{background:#3a101b}
     #damage{position:fixed;inset:0;pointer-events:none;border:0 solid rgba(183,20,49,.9);transition:border-width .12s}
-    #mobile{display:none;position:absolute;inset:0}.stick{position:absolute;left:20px;bottom:25px;width:118px;height:118px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(0,0,0,.16)}.stickDot{position:absolute;width:46px;height:46px;border-radius:50%;left:36px;top:36px;background:rgba(220,190,160,.18);border:1px solid rgba(255,255,255,.2)}.mobAttack{position:absolute;right:22px;bottom:32px;width:76px;height:76px;border-radius:50%;border:1px solid rgba(225,96,115,.5);background:rgba(120,20,45,.22);color:#fff;font-size:26px}.mobDash{right:112px;bottom:22px;width:56px;height:56px;font-size:16px}
+    #mobile{display:none;position:absolute;inset:0;pointer-events:none}.stick{position:absolute;left:20px;bottom:max(25px,env(safe-area-inset-bottom));width:118px;height:118px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(0,0,0,.28);pointer-events:auto;touch-action:none}.stickDot{position:absolute;width:46px;height:46px;border-radius:50%;left:36px;top:36px;background:rgba(220,190,160,.28);border:1px solid rgba(255,255,255,.32);pointer-events:none}.mobAttack{position:absolute;right:22px;bottom:max(32px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:1px solid rgba(225,96,115,.65);background:rgba(120,20,45,.55);color:#fff;font-size:26px;pointer-events:auto;touch-action:none}.mobDash{right:112px;bottom:max(22px,env(safe-area-inset-bottom));width:56px;height:56px;font-size:16px}.mobPower{right:174px;bottom:max(58px,env(safe-area-inset-bottom));width:48px;height:48px;font-size:16px}
     @media(max-width:700px){#top{left:14px;top:12px;width:210px}.brand{font-size:9px}#mission{right:10px;top:10px;width:190px;padding:8px}.eyebrow{font-size:8px}#mission h2{font-size:12px}#mission p{font-size:10px}#controls{display:none}#powerMenu{display:none!important}#mobile{display:block}#hint{bottom:145px}.title{letter-spacing:4px}}
   </style>
 </head>
@@ -33,7 +33,7 @@
     <div id="crosshair"></div><div id="hint"></div><div id="toast"></div>
     <div id="controls"><span><i class="key">W</i><i class="key">A</i><i class="key">S</i><i class="key">D</i> MOVER</span><span><i class="key">M1</i> ATACAR</span><span><i class="key">⇧</i> CORRER</span><span><i class="key">T</i> PODERES</span></div>
     <div id="powerMenu"><button class="power" data-power="nova"><span class="cost">✦</span>NOVA DE SANGRE<small>25 sangre · daño radial</small></button><button class="power" data-power="mist"><span class="cost">◉</span>FORMAVAPOR<small>20 sangre · velocidad</small></button></div>
-    <div id="mobile"><div class="stick" id="stick"><div class="stickDot" id="stickDot"></div></div><button class="mobAttack" id="mobAttack">†</button><button class="mobAttack mobDash" id="mobDash">»</button></div>
+    <div id="mobile"><div class="stick" id="stick"><div class="stickDot" id="stickDot"></div></div><button class="mobAttack" id="mobAttack" aria-label="Atacar">†</button><button class="mobAttack mobDash" id="mobDash" aria-label="Correr">»</button><button class="mobAttack mobPower" id="mobPower" aria-label="Poder de sangre">✦</button></div>
   </div>
   <div id="damage"></div>
   <div id="start"><div class="startInner"><div class="crest">♛</div><div class="title">CRÓNICAS DEL VACÍO</div><div class="subtitle">EL SANGRE TIENE MEMORIA</div><button class="enter" id="enter">ENTRAR A LA NOCH</button></div></div>
@@ -75,8 +75,35 @@
     function dash(){if(dashCd>0)return;dashCd=1.5;velX*=2.5;velZ*=2.5}
     function usePower(type){if(type==='nova'&&blood>=25){blood-=25;for(const e of [...enemies])if(e.position.distanceTo(vampire.position)<8){e.userData.hp-=60;if(e.userData.hp<=0){scene.remove(e);enemies.splice(enemies.indexOf(e),1);kills++;blood+=12;bloodUpdate()}}toast('NOVA DE SANGRE');}else if(type==='mist'&&blood>=20){blood-=20;keys._mist=5;toast('FORMA VAPOR');}else toast('SANGRE INSUFICIENTE');setHUD()}
 
-    // mobile controls
-    let stickId=null,stickVX=0,stickVZ=0;const stick=document.getElementById('stick');stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(e.pointerId!==stickId)return;const r=stick.getBoundingRect?.()||stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);stickVX=Math.cos(a)*m/38;stickVZ=Math.sin(a)*m/38;document.getElementById('stickDot').style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`});stick.addEventListener('pointerup',()=>{stickId=null;stickVX=0;stickVZ=0;document.getElementById('stickDot').style.transform='translate(0,0)'});document.getElementById('mobAttack').onpointerdown=e=>{e.preventDefault();attack()};document.getElementById('mobDash').onpointerdown=e=>{e.preventDefault();dash()};
+    // Mobile controls: fixed directional joystick and responsive action buttons
+    let stickId=null,stickVX=0,stickVZ=0;
+    const stick=document.getElementById('stick');
+    const stickDot=document.getElementById('stickDot');
+    function updateStick(e){
+      if(!started||e.pointerId!==stickId)return;
+      const r=stick.getBoundingClientRect();
+      let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      const distance=Math.hypot(dx,dy),limit=38;
+      if(distance>limit){dx=dx/distance*limit;dy=dy/distance*limit}
+      stickVX=dx/limit;stickVZ=dy/limit;
+      stickDot.style.transform=`translate(${dx}px,${dy}px)`;
+    }
+    function resetStick(e){
+      if(e&&stickId!==null&&e.pointerId!==stickId)return;
+      stickId=null;stickVX=0;stickVZ=0;
+      stickDot.style.transform='translate(0,0)';
+    }
+    stick.addEventListener('pointerdown',e=>{if(!started)return;e.preventEvent?.();e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)},{passive:false});
+    stick.addEventListener('pointermove',updateStick,{passive:false});
+    stick.addEventListener('pointerup',resetStick);
+    stick.addEventListener('pointercancel',resetStick);
+    stick.addEventListener('lostpointercapture',resetStick);
+    const mobAttack=document.getElementById('mobAttack');
+    mobAttack.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started&&attackCd<=0)attack()},{passive:false});
+    const mobDash=document.getElementById('mobDash');
+    mobDash.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)dash()},{passive:false});
+    const mobPower=document.getElementById('mobPower');
+    mobPower.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)usePower('nova')},{passive:false});
 
     let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.033,(now-last)/1000);last=now;if(started&&!gameOver){attackCd-=dt;dashCd-=dt;if(keys._mist&&typeof keys._mist==='number'){keys._mist-=dt;if(keys._mist<=0)delete keys._mist}const speed=(keys._mist?8:6)*(keys.shift||keys['shift']?1.55:1)*dt;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(stickId!==null){f=-stickVZ;r=stickVX}const sin=Math.sin(yaw),cos=Math.cos(yaw);const mx=(r*cos+f*sin)*speed,mz=(r*-sin+f*cos)*speed;vampire.position.x+=mx;vampire.position.z+=mz;vampire.position.x=Math.max(-105,Math.min(105,vampire.position.x));vampire.position.z=Math.max(-105,Math.min(105,vampire.position.z));if(mx||mz)vampire.rotation.y=Math.atan2(mx,mz);const camTarget=vampire.position.clone().add(new THREE.Vector3(0,4,0));camera.position.lerp(camTarget.clone().add(new THREE.Vector3(Math.sin(yaw)*16,7+pitch*8,Math.cos(yaw)*16)),.09);camera.lookAt(camTarget);
       for(const e of enemies){const dist=e.position.distanceTo(vampire.position);const dir=vampire.position.clone().sub(e.position).normalize();if(dist<18){e.position.addScaledVector(dir,e.userData.speed*(dist>2?.9:.25));e.lookAt(vampire.position)}if(dist<2){e.userData.attack-=dt;if(e.userData.attack<=0){e.userData.attack=1.1;health-=e.userData.damage*100;document.getElementById('damage').style.borderWidth='18px';setTimeout(()=>document.getElementById('damage').style.borderWidth='0',100);setHUD();if(health<=0){gameOver=true;toast('HAS CAÍDO · RECARGA PARA RENACER');setTimeout(()=>location.reload(),2200)}}}if(e.userData.hit>0)e.userData.hit-=dt}
