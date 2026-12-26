@@ -21,6 +21,7 @@
     #toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-20px);font-size:19px;color:#f7d08d;opacity:0;transition:.35s}#toast.show{opacity:1;transform:translate(-50%,0)}
     #start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(circle at 65% 45%,rgba(75,24,38,.35),transparent 28%),linear-gradient(135deg,#09090e,#120711 70%,#050507);text-align:center}.startInner{width:min(700px,88vw)}.crest{font-size:54px;color:#9d2137;text-shadow:0 0 25px #8d1831}.title{font-size:clamp(38px,7vw,78px);letter-spacing:10px;margin:10px 0 0;color:#dcd2bb}.subtitle{letter-spacing:8px;color:#b59468;font-size:12px;margin:10px 0 42px}button.enter{pointer-events:auto;background:transparent;border:1px solid #8d4a58;color:#eadcc3;padding:14px 34px;letter-spacing:4px;font-family:Georgia,serif;cursor:pointer}button.enter:hover{background:#3a101b}
     #damage{position:fixed;inset:0;pointer-events:none;border:0 solid rgba(183,20,49,.9);transition:border-width .12s}
+    #tutorial{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,4,8,.72);backdrop-filter:blur(4px)}#tutorial.show{display:flex}#tutorialCard{width:min(520px,calc(100vw - 32px));border:1px solid #6a4a55;background:linear-gradient(145deg,rgba(24,14,27,.98),rgba(8,8,12,.98));padding:22px 24px;text-align:center;box-shadow:0 20px 60px #000}#tutorialCard .step{font-size:10px;letter-spacing:4px;color:#bda477}#tutorialCard h2{margin:10px 0 8px;color:#eadcc3;font-size:24px}#tutorialCard p{min-height:44px;margin:0 0 18px;color:#bdb5b5;font-size:14px;line-height:1.6}#tutorialCard button{background:#3a101b;border:1px solid #9d4a5b;color:#eadcc3;padding:11px 22px;letter-spacing:2px;font-family:Georgia,serif;cursor:pointer}#tutorialDots{display:flex;justify-content:center;gap:7px;margin:15px 0}#tutorialDots i{width:6px;height:6px;border-radius:50%;background:#4b3a42}#tutorialDots i.on{background:#df5a70}
     #mobile{display:none;position:absolute;inset:0;pointer-events:none}.stick{position:absolute;left:20px;bottom:max(25px,env(safe-area-inset-bottom));width:118px;height:118px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(0,0,0,.28);pointer-events:auto;touch-action:none}.stickDot{position:absolute;width:46px;height:46px;border-radius:50%;left:36px;top:36px;background:rgba(220,190,160,.28);border:1px solid rgba(255,255,255,.32);pointer-events:none}.mobAttack{position:absolute;right:22px;bottom:max(32px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:1px solid rgba(225,96,115,.65);background:rgba(120,20,45,.55);color:#fff;font-size:26px;pointer-events:auto;touch-action:none}.mobDash{right:112px;bottom:max(22px,env(safe-area-inset-bottom));width:56px;height:56px;font-size:16px}.mobPower{right:174px;bottom:max(58px,env(safe-area-inset-bottom));width:48px;height:48px;font-size:16px}
     @media(max-width:700px){#top{left:14px;top:12px;width:210px}.brand{font-size:9px}#mission{right:10px;top:10px;width:190px;padding:8px}.eyebrow{font-size:8px}#mission h2{font-size:12px}#mission p{font-size:10px}#controls{display:none}#powerMenu{display:none!important}#mobile{display:block}#hint{bottom:145px}.title{letter-spacing:4px}}
   </style>
@@ -36,7 +37,8 @@
     <div id="mobile"><div class="stick" id="stick"><div class="stickDot" id="stickDot"></div></div><button class="mobAttack" id="mobAttack" aria-label="Atacar">†</button><button class="mobAttack mobDash" id="mobDash" aria-label="Correr">»</button><button class="mobAttack mobPower" id="mobPower" aria-label="Poder de sangre">✦</button></div>
   </div>
   <div id="damage"></div>
-  <div id="start"><div class="startInner"><div class="crest">♛</div><div class="title">CRÓNICAS DEL VACÍO</div><div class="subtitle">EL SANGRE TIENE MEMORIA</div><button class="enter" id="enter">ENTRAR A LA NOCH</button></div></div>
+  <div id="start"><div class="startInner"><div class="crest">♛</div><div class="title">CRÓNICAS DEL VACÍO</div><div class="subtitle">LA SANGRE TIENE MEMORIA</div><button class="enter" id="enter">ENTRAR A LA NOCHE</button></div></div>
+  <div id="tutorial"><div id="tutorialCard"><div class="step" id="tutorialStep">INICIACIÓN 1/5</div><h2 id="tutorialTitle">Despierta</h2><p id="tutorialText">Muévete por el reino oscuro.</p><div id="tutorialDots"></div><button id="tutorialNext">SIGUIENTE</button></div></div>
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -108,8 +110,23 @@
       for(let i=0;i<count;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.045,5,4),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));p.position.copy(position).add(new THREE.Vector3((Math.random()-.5)*.8,Math.random()*2,(Math.random()-.5)*.8));p.userData={vx:(Math.random()-.5)*.09,vy:.05+Math.random()*.12,vz:(Math.random()-.5)*.09,life:.5+Math.random()*.45};scene.add(p)}
     }
 
-    let started=false,keys={},yaw=0,pitch=.15,health=100,blood=0,xp=0,level=1,kills=0,gameOver=false,attackCd=0,dashCd=0,velX=0,velZ=0;
-    document.getElementById('enter').onclick=()=>{document.getElementById('start').style.display='none';started=true;document.body.requestPointerLock?.()};
+    let started=false,tutorialOpen=false,keys={},yaw=0,pitch=.15,health=100,blood=0,xp=0,level=1,kills=0,gameOver=false,attackCd=0,dashCd=0,velX=0,velZ=0;
+
+    const tutorialSteps=[
+      {title:'Despierta',text:'Usa WASD en escritorio o el joystick táctil para moverte por el reino.'},
+      {title:'Ataca',text:'Haz clic, presiona el botón † o usa el botón táctil rojo para golpear.'},
+      {title:'Corre',text:'Mantén Shift o pulsa » para aumentar tu velocidad temporalmente.'},
+      {title:'Usa poderes',text:'Presiona T o ✦. La Nova cuesta 25 sangre y daña a enemigos cercanos.'},
+      {title:'Caza',text:'Elimina criaturas para obtener sangre, experiencia y subir de nivel.'}
+    ];
+    let tutorialIndex=0;
+    function renderTutorial(){
+      const step=tutorialSteps[tutorialIndex];document.getElementById('tutorialStep').textContent=`INICIACIÓN ${tutorialIndex+1}/${tutorialSteps.length}`;document.getElementById('tutorialTitle').textContent=step.title;document.getElementById('tutorialText').textContent=step.text;
+      document.getElementById('tutorialDots').innerHTML=tutorialSteps.map((_,i)=>`<i class="${i===tutorialIndex?'on':''}"></i>`).join('');document.getElementById('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?'COMENZAR':'SIGUIENTE';
+    }
+    function openTutorial(){tutorialOpen=true;document.getElementById('tutorial').classList.add('show');renderTutorial()}
+    document.getElementById('tutorialNext').onclick=()=>{tutorialIndex++;if(tutorialIndex>=tutorialSteps.length){tutorialOpen=false;document.getElementById('tutorial').classList.remove('show');tutorialIndex=0}else renderTutorial()};
+    document.getElementById('enter').onclick=()=>{document.getElementById('start').style.display='none';started=true;openTutorial();document.body.requestPointerLock?.()};
     addEventListener('mousemove',e=>{if(document.pointerLockElement===document.body){yaw-=e.movementX*.0025;pitch=Math.max(-.15,Math.min(.7,pitch-e.movementY*.0012))}});
     addEventListener('mousedown',()=>{if(started&&attackCd<=0)attack()});addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLower===')'||false){} if(e.key.toLowerCase()==='t')document.getElementById('powerMenu').classList.toggle('open');if(e.key===' ')dash();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
     document.querySelectorAll('.power').forEach(b=>b.onclick=()=>usePower(b.dataset.power));
@@ -133,6 +150,8 @@
     }
 
     let stickId=null,stickVX=0,stickVZ=0;
+    const vampireArms=[...vampire.children].filter(o=>o.geometry?.type==='CapsuleGeometry'&&o.position.y<2.5);
+    const vampireCape=vampire.children.find(o=>o.geometry?.type==='ConeGeometry'&&o.position.z>.3);
     const stick=document.getElementById('stick');
     const stickDot=document.getElementById('stickDot');
     function updateStick(e){
@@ -161,7 +180,11 @@
     const mobPower=document.getElementById('mobPower');
     mobPower.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)usePower('nova')},{passive:false});
 
-    let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.033,(now-last)/1000);last=now;if(started&&!gameOver){attackCd-=dt;dashCd-=dt;if(keys._mist&&typeof keys._mist==='number'){keys._mist-=dt;if(keys._mist<=0)delete keys._mist}const speed=(keys._mist?8:6)*(keys.shift||keys['shift']?1.55:1)*dt;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(stickId!==null){f=-stickVZ;r=stickVX}const sin=Math.sin(yaw),cos=Math.cos(yaw);const mx=(r*cos+f*sin)*speed,mz=(r*-sin+f*cos)*speed;vampire.position.x+=mx;vampire.position.z+=mz;vampire.position.x=Math.max(-105,Math.min(105,vampire.position.x));vampire.position.z=Math.max(-105,Math.min(105,vampire.position.z));if(mx||mz)vampire.rotation.y=Math.atan2(mx,mz);const camTarget=vampire.position.clone().add(new THREE.Vector3(0,4,0));camera.position.lerp(camTarget.clone().add(new THREE.Vector3(Math.sin(yaw)*16,7+pitch*8,Math.cos(yaw)*16)),.09);camera.lookAt(camTarget);
+    let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.033,(now-last)/1000);last=now;if(started&&!gameOver&&!tutorialOpen){attackCd-=dt;dashCd-=dt;if(keys._mist&&typeof keys._mist==='number'){keys._mist-=dt;if(keys._mist<=0)delete keys._mist}const speed=(keys._mist?8:6)*(keys.shift||keys['shift']?1.55:1)*dt;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(stickId!==null){f=-stickVZ;r=stickVX}const sin=Math.sin(yaw),cos=Math.cos(yaw);const mx=(r*cos+f*sin)*speed,mz=(r*-sin+f*cos)*speed;vampire.position.x+=mx;vampire.position.z+=mz;vampire.position.x=Math.max(-105,Math.min(105,vampire.position.x));vampire.position.z=Math.max(-105,Math.min(105,vampire.position.z));if(mx||mz)vampire.rotation.y=Math.atan2(mx,mz);
+      const walk=Math.min(1,Math.hypot(mx,mz)/(speed||1));const phase=now*.012;if(mx||mz){vampireArms.forEach((arm,i)=>{arm.rotation.z=(i===0?1:-1)*(.12+Math.sin(phase+(i*Math.PI))* .18)});if(vampireCape)vampireCape.rotation.x=.16+Math.sin(phase*.75)*.09}else{vampireArms.forEach((arm,i)=>{arm.rotation.z+=( (i===0?.12:-.12)-arm.rotation.z)*.12});if(vampireCape)vampireCape.rotation.x+=(.16-vampireCape.rotation.x)*.08}
+      const attackPose=Math.max(0,attackCd-.28)/.14;if(attackPose>0&&vampireArms[1])vampireArms[1].rotation.z=-1.15*attackPose+(.12*(1-attackPose));
+      vampire.position.y+=((mx||mz?Math.abs(Math.sin(phase))* .06:0)-vampire.position.y)*.08;
+      const camTarget=vampire.position.clone().add(new THREE.Vector3(0,4,0));camera.position.lerp(camTarget.clone().add(new THREE.Vector3(Math.sin(yaw)*16,7+pitch*8,Math.cos(yaw)*16)),.09);camera.lookAt(camTarget);
       for(const e of enemies){const dist=e.position.distanceTo(vampire.position);const dir=vampire.position.clone().sub(e.position).normalize();if(dist<18){e.position.addScaledVector(dir,e.userData.speed*(dist>2?.9:.25));e.lookAt(vampire.position)}if(dist<2){e.userData.attack-=dt;if(e.userData.attack<=0){e.userData.attack=1.1;health-=e.userData.damage*100;document.getElementById('damage').style.borderWidth='18px';setTimeout(()=>document.getElementById('damage').style.borderWidth='0',100);setHUD();if(health<=0){gameOver=true;toast('HAS CAÍDO · RECARGA PARA RENACER');setTimeout(()=>location.reload(),2200)}}}if(e.userData.hit>0)e.userData.hit-=dt}
       if(enemies.length<12&&Math.random()<.003)spawnEnemy();for(const f of scene.children.filter(o=>o.userData.flame))f.position.y=2+Math.sin(now*.006+f.position.x)*.08;
       motes.rotation.y+=dt*.035;motes.position.y=Math.sin(now*.00035)*.25;
